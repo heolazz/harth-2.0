@@ -4,12 +4,13 @@ import { motion } from 'framer-motion';
 
 // --- Komponen Logo Tech Stack ---
 const TechLogos = () => (
-  <div className="flex flex-wrap gap-4 md:gap-6 items-center justify-start">
+  <div className="flex flex-wrap gap-6 items-center justify-start">
     {/* React */}
     <div className="group relative flex flex-col items-center">
       <img 
         src="https://www.vectorlogo.zone/logos/reactjs/reactjs-icon.svg" 
         alt="React" 
+        // UBAHAN: grayscale + brightness-50 (gelap) -> normal saat hover
         className="w-6 h-6 md:w-8 md:h-8 grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
       />
       <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">React</span>
@@ -20,7 +21,7 @@ const TechLogos = () => (
       <img 
         src="https://www.vectorlogo.zone/logos/typescriptlang/typescriptlang-icon.svg" 
         alt="TypeScript" 
-        className="w-6 h-6 md:w-8 md:h-8 grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
+        className="w-6 h-6 md:w-8 md:h-8 grayscale group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
       />
       <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">TS</span>
     </div>
@@ -45,26 +46,27 @@ const TechLogos = () => (
       <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">Supabase</span>
     </div>
 
-    {/* Vite */}
+    {/* Vue */}
     <div className="group relative flex flex-col items-center">
       <img 
-        src="https://www.vectorlogo.zone/logos/vitejsdev/vitejsdev-icon.svg" 
-        alt="Vite" 
-        className="w-6 h-6 md:w-8 md:h-8 grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
+        src="https://www.vectorlogo.zone/logos/vuejs/vuejs-icon.svg" 
+        alt="Vue" 
+        className="w-6 h-6 md:w-8 md:h-8 grayscale group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
       />
-      <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">Vite</span>
+      <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">Vue</span>
     </div>
     
      {/* Laravel */}
     <div className="group relative flex flex-col items-center">
       <img 
         src="https://www.vectorlogo.zone/logos/laravel/laravel-icon.svg" 
-        alt="Laravel" 
+        alt="Framer Motion" 
         className="w-6 h-6 md:w-8 md:h-8 grayscale brightness-50 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
       />
       <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">Laravel</span>
     </div>
   </div>
+  
 );
 
 const textVariant = {
@@ -83,45 +85,44 @@ const Hero: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full flex-grow">
         
         {/* Left Content Area */}
-        {/* lg:col-span-6 -> Membagi layar 50:50 pada Tablet Landscape */}
         <div className="lg:col-span-6 flex flex-col justify-center relative z-10 pt-10 lg:pt-0">
           
+          {/* Tech Stack Logos (Pengganti Stats) */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="mb-8 md:mb-12 lg:mb-20"
+            className="mb-12 lg:mb-20"
           >
-            <span className="text-xs uppercase tracking-widest text-gray-400 mb-4 md:mb-6 block font-medium">Powering My Builds</span>
+            <span className="text-xs uppercase tracking-widest text-gray-400 mb-6 block font-medium">Powering My Builds</span>
             <TechLogos />
           </motion.div>
 
-          {/* Main Title - RESPONSIVE TYPOGRAPHY ADJUSTED */}
+          {/* Main Title */}
           <div className="relative overflow-hidden">
             <motion.h1 
               variants={textVariant}
               initial="hidden"
               animate="visible"
-              // text-[20vw]  : Mobile
-              // lg:text-[9rem]: Tablet Landscape / Laptop Kecil (Dikecilkan agar muat)
-              // xl:text-[13rem]: Desktop Besar (Ukuran Asli)
-              className="text-[20vw] lg:text-[9rem] xl:text-[13rem] leading-[0.8] font-normal tracking-tighter text-charcoal select-none"
+              className="text-[20vw] lg:text-[13rem] leading-[0.8] font-normal tracking-tighter text-charcoal select-none"
             >
               Harth
             </motion.h1>
           </div>
           
+          {/* Tagline Rebranding */}
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1, duration: 1 }}
             className="overflow-hidden"
           >
-            <p className="text-lg md:text-xl text-gray-600 mt-6 pl-2 border-l-2 border-charcoal ml-1 max-w-md lg:max-w-full">
+            <p className="text-lg md:text-xl text-gray-600 mt-6 pl-2 border-l-2 border-charcoal ml-1">
               — <span className="font-semibold text-charcoal">Web Developer</span> specializing in Frontend & UI Engineering.
             </p>
           </motion.div>
           
+          {/* Scroll Indicator */}
           <motion.a 
             href="#services" 
             initial={{ opacity: 0 }}
@@ -136,7 +137,8 @@ const Hero: React.FC = () => {
         </div>
 
         {/* Right Image Area */}
-        <div className="lg:col-span-6 relative h-[50vh] lg:h-auto mt-8 lg:mt-0">
+        <div className="lg:col-span-6 relative h-[60vh] lg:h-[70vh] mt-8 lg:mt-0 xl:h-auto xl:items-end flex items-center justify-center">
+           {/* Abstract shape background for depth */}
            <motion.div 
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 0.3, scale: 1 }}
@@ -161,6 +163,7 @@ const Hero: React.FC = () => {
         </div>
       </div>
       
+      {/* Mobile Scroll Indicator */}
       <a href="#services" className="lg:hidden flex justify-center mt-8 text-gray-400">
         <ArrowDown className="w-6 h-6 animate-bounce" />
       </a>
