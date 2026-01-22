@@ -33,7 +33,7 @@ const SmoothScroll: React.FC<{ children: React.ReactNode }> = ({ children }) => 
         e.preventDefault(); // Matikan lompatan kasar bawaan browser
         
         lenis.scrollTo(href, {
-          offset: -50,  // PENTING: Memberi jarak agar judul tidak tertutup Header
+          offset: -20,  // PENTING: Memberi jarak agar judul tidak tertutup Header
           duration: 1.5, // Durasi animasi (detik) - sesuaikan selera
         });
       }
