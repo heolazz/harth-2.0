@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, MessageSquare } from 'lucide-react'; // Tambah icon MessageSquare
 import { NavItem } from '../types';
 
 const navItems: NavItem[] = [
@@ -53,7 +53,7 @@ const Header: React.FC = () => {
           scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'
         }`}
       >
-        {/* Logo - DIGANTI DENGAN IMAGE */}
+        {/* Logo - IMAGE */}
         <a href="#" className="flex items-center gap-2 group relative z-50">
           <div className="w-10 h-10 flex items-center justify-center rounded-sm transition-transform group-hover:scale-105">
             <img 
@@ -62,7 +62,6 @@ const Header: React.FC = () => {
               className="w-full h-full object-contain"
             />
           </div>
-          {/* Opsional: Jika ingin tetap menampilkan teks 'Harth.' di sebelah logo, biarkan baris ini. Jika tidak, hapus saja. */}
           <span className="font-bold tracking-tight text-charcoal text-xl">Harth.</span>
         </a>
 
@@ -83,11 +82,14 @@ const Header: React.FC = () => {
           })}
         </nav>
 
-        {/* Desktop CTA */}
+        {/* Desktop CTA - STYLE BARU (Button Solid) */}
         <div className="hidden md:flex">
-          <a href="#contact" className="group flex items-center gap-1 text-sm font-bold border-b border-charcoal pb-0.5 hover:opacity-70 transition-opacity">
-            Book A Call
-            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <a 
+            href="#contact" 
+            className="bg-charcoal text-white px-6 py-2.5 rounded-sm text-sm font-bold tracking-wide hover:bg-gray-800 transition-all active:scale-95 flex items-center gap-2 shadow-sm"
+          >
+            Let's Talk
+            <MessageSquare className="w-4 h-4" />
           </a>
         </div>
 
@@ -101,7 +103,7 @@ const Header: React.FC = () => {
         </button>
       </header>
 
-      {/* MOBILE MENU OVERLAY (TETAP SAMA SEPERTI SEBELUMNYA) */}
+      {/* MOBILE MENU OVERLAY */}
       <div 
         className={`fixed inset-0 bg-[#F3F3F3] z-[100] flex flex-col justify-center items-center gap-8 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
           isMenuOpen 
