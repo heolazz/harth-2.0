@@ -38,9 +38,10 @@ const Hero: React.FC = () => {
     offset: ["start start", "end start"]
   });
 
+  // OPTIMASI PHYSICS: Mengurangi stiffness agar lebih 'loose' dan smooth di layar sentuh
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 25,
+    stiffness: 60,  // Diturunkan dari 80 (agar tidak terlalu kaku fighting native scroll)
+    damping: 20,    // Diturunkan dari 25
     restDelta: 0.001
   });
 
@@ -48,7 +49,7 @@ const Hero: React.FC = () => {
   const rightX = useTransform(smoothProgress, [0, 1], [0, 600]);
   const contentOpacity = useTransform(smoothProgress, [0, 0.5], [1, 0]);
 
-  const revealOpacity = useTransform(smoothProgress, [0.3, 0.6, 0.9], [0, 1, 0]);
+  const revealOpacity = useTransform(smoothProgress, [0.1, 0.4, 0.9], [0, 1, 0]);
   const revealY = useTransform(smoothProgress, [0.3, 1], [50, -50]);
 
   return (
@@ -60,10 +61,11 @@ const Hero: React.FC = () => {
       {/* DECORATIVE REVEAL TEXT */}
       <motion.div
         style={{ opacity: revealOpacity, y: revealY }}
-        className="absolute bottom-20 left-6 md:left-24 lg:left-1/2 lg:-translate-x-1/2 z-0 pointer-events-none"
+        // OPTIMASI: Tambahkan will-change-transform
+        className="absolute bottom-48 lg:bottom-32 xl:bottom-32 left-6 md:left-24 lg:left-1/2 lg:-translate-x-1/2 z-0 pointer-events-none will-change-transform"
       >
         <div className="flex flex-col">
-          <span className="text-[8vw] md:text-[5vw] font-black text-gray-300 uppercase leading-none italic select-none">
+          <span className="text-[9vw] md:text-[5vw] font-black text-gray-300 uppercase leading-none italic select-none">
             Keep Rolling
           </span>
           <span className="text-[4vw] lg:text-[3vw] xl:text-[3vw] font-medium text-gray-200 uppercase tracking-[1em] ml-2">
@@ -74,10 +76,12 @@ const Hero: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full flex-grow relative z-10">
         
-        {/* Left Content Area (FIXED AS REQUESTED) */}
+        {/* Left Content Area (FIXED + OPTIMIZED) */}
         <motion.div 
           style={{ x: leftX, opacity: contentOpacity }}
+          // OPTIMASI: 'will-change-transform' sangat penting untuk iPad
           className={`
+            will-change-transform 
             lg:col-span-6 
             flex flex-col 
             relative z-10 
@@ -107,7 +111,8 @@ const Hero: React.FC = () => {
               variants={textVariant}
               initial="hidden"
               animate="visible"
-              className="text-[20vw] lg:text-[13rem] leading-[0.8] font-normal tracking-tighter text-charcoal select-none"
+              // OPTIMASI: translate-z-0 memaksa GPU rendering pada teks besar
+              className="text-[20vw] lg:text-[13rem] leading-[0.8] font-normal tracking-tighter text-charcoal select-none transform-gpu translate-z-0"
             >
               Harth
             </motion.h1>
@@ -140,30 +145,32 @@ const Hero: React.FC = () => {
           </motion.div>
         </motion.div>
 
-        {/* --- RIGHT IMAGE AREA (RESPONSIVE OPTIMIZATION) --- */}
+        {/* --- RIGHT IMAGE AREA (OPTIMIZED) --- */}
         <motion.div 
           style={{ x: rightX, opacity: contentOpacity }}
+          // OPTIMASI: 'will-change-transform' agar pergerakan gambar ke kanan mulus
           className={`
+            will-change-transform
             lg:col-span-6 relative flex items-center justify-center
-            /* Mobile: Tinggi sedang agar tidak menutupi scroll */
             h-[70vh] -mt-80 
-            /* iPad (lg): Lebih tinggi mengikuti proporsi layar tablet */
             lg:h-[70vh] lg:-mt-0 
-            /* Desktop (xl): Full height agar gambar besar dan duduk di bawah */
             xl:h-[80vh] xl:mt-0 xl:items-end 
           `}
         >
-           {/* Abstract shape background */}
+           {/* Abstract shape background - PENYEBAB UTAMA LAG DI IPAD */}
            <motion.div 
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 0.3, scale: 1 }}
               transition={{ duration: 1.5, ease: "easeOut" }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-gray-200 to-transparent rounded-full blur-3xl -z-10"
+              // OPTIMASI BESAR: 'transform-gpu' + 'backface-hidden'
+              // Blur besar sangat berat di layar retina, kita paksa GPU yang handle
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-gray-200 to-transparent rounded-full blur-3xl -z-10 transform-gpu backface-hidden"
            />
            
            <div className={`
              w-full h-full flex items-end justify-center 
              lg:justify-end overflow-hidden
+             will-change-transform
            `}>
              <motion.img 
                 initial={{ y: 100, opacity: 0, scale: 1.1 }}
@@ -171,13 +178,12 @@ const Hero: React.FC = () => {
                 transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
                 src="/images/portrait-harth2.png" 
                 alt="Portrait of Harth" 
+                // OPTIMASI: transform-gpu pada gambar
                 className={`
+                  transform-gpu
                   grayscale contrast-110 object-cover object-bottom
-                  /* Mobile: Ukuran gambar menyesuaikan viewport kecil */
                   h-[85%] w-auto 
-                  /* iPad & Desktop: Gambar lebih berani dan tajam */
                   lg:h-full lg:object-contain 
-                  /* XL: Batas maksimal agar tidak terlalu memenuhi layar besar */
                   xl:max-h-[90vh]
                 `}
                 style={{ 
