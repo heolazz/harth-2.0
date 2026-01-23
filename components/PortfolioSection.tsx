@@ -1,10 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Project } from '../types';
-import { ArrowUpRight, Github, ExternalLink, Layers } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'framer-motion'; 
-import { ScrollReveal } from './ScrollReveal'; 
+import { ArrowUpRight, Github } from 'lucide-react';
+// Tambahkan useSpring di sini
+import { motion, useScroll, useTransform, AnimatePresence, useSpring } from 'framer-motion';
 
-// --- Data Projects ---
 const projects: Project[] = [
   {
     id: 1,
@@ -17,9 +16,9 @@ const projects: Project[] = [
   },
   {
     id: 2,
-    title: "Zenith Self Organizer",
+    title: "Zenith Organizer",
     category: "Personal Finance Management App",
-    image: "https://github.com/user-attachments/assets/0394b33e-0858-4f1c-ad15-cf4d1b9718e2",
+    image: "https://github.com/user-attachments/assets/dcc9c85a-2748-4e23-948c-76ddbd42d17d",
     demoUrl: "https://selfhabits.vercel.app/",
     repoUrl: "https://github.com/heolazz/selfhabits",
     techStack: ["React", "Recharts", "Supabase Auth", "PostgreSQL", "Tailwind", "Lucide UI"]
@@ -35,7 +34,7 @@ const projects: Project[] = [
   },
   {
     id: 4,
-    title: "AeroTech Indonesia",
+    title: "G-drone",
     category: "Drone E-commerce Platform",
     image: "https://github.com/user-attachments/assets/659fced2-4cc1-4106-959e-98df01cef59e",
     demoUrl: "https://aerotech-nu.vercel.app/",
@@ -44,142 +43,131 @@ const projects: Project[] = [
   }
 ];
 
-/**
- * ProjectCard Component
- * * Renders an individual project card with scroll-driven animations.
- * The card fades in/out and scales slightly based on its position in the viewport.
- */
+// Perbaikan typo cconst -> const di bawah ini
 const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ["start end", "end start"]
   });
 
-  /**
-   * Animation Logic (Range 0 - 1):
-   * 0.0 - 0.2: Fade In (Entry)
-   * 0.2 - 0.8: Fully Visible (Active Viewport)
-   * 0.8 - 1.0: Fade Out (Exit)
-   */
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.9, 1, 1, 0.9]);
-  const y = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [50, 0, 0, 50]);
+  const yImage = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
+  
+  // Menggunakan useSpring yang sudah di-import
+  const scale = useSpring(useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0.95, 1, 1, 0.95]), {
+    stiffness: 100,
+    damping: 30
+  });
 
   return (
-    <motion.div 
+    <motion.div
       ref={cardRef}
-      style={{ opacity, scale, y }}
-      className="group block flex flex-col h-full"
+      style={{ opacity, scale }}
+      className="relative w-full mb-[10vh] lg:mb-[25vh] last:mb-0 group"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Image Container */}
-      <div className="relative overflow-hidden aspect-[16/10] bg-gray-100 mb-6 border border-gray-100 rounded-sm shadow-sm group-hover:shadow-xl transition-all duration-500">
-        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="block w-full h-full overflow-hidden">
-          <img 
-            src={project.image} 
-            alt={project.title} 
-            loading="lazy"
-            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-105 cursor-pointer"
-          />
-        </a>
-      </div>
-
-      {/* Content Container */}
-      <div className="flex flex-col flex-grow">
-        <div className="mb-3">
-          <h3 className="text-2xl font-medium text-charcoal mb-1 group-hover:text-gray-600 transition-colors">
-            <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-              {project.title}
-            </a>
-          </h3>
-          <p className="text-sm text-gray-500 flex items-center gap-2">
-            <Layers className="w-3 h-3" /> {project.category}
-          </p>
-        </div>
-
-        {/* Tech Stack Badges */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          {project.techStack?.map((tech, idx) => (
-            <span 
-              key={idx} 
-              className="text-[10px] uppercase font-bold tracking-wide text-gray-500 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-sm hover:border-charcoal hover:text-charcoal transition-colors cursor-default"
-            >
-              {tech}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-center">
+        <div className="lg:col-span-5 order-2 lg:order-1 px-2 lg:px-0">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <span className="text-[10px] uppercase tracking-[0.3em] text-gray-400 mb-4 block font-bold leading-none">
+              {project.category}
             </span>
-          ))}
+
+            <h3 className="text-[10vw] sm:text-[8vw] lg:text-[6vw] font-light tracking-tighter text-charcoal mb-8 leading-[0.9] break-words">
+              {project.title.split(' ').map((word, i) => (
+                <span key={i} className="inline-block lg:block overflow-hidden pb-2 lg:pb-4 mr-3 lg:mr-0">
+                  <motion.span 
+                    initial={{ y: "100%" }}
+                    whileInView={{ y: 0 }}
+                    transition={{ delay: i * 0.1, duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+                    className="inline-block"
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </h3>
+
+            <div className="flex flex-wrap gap-x-4 gap-y-2 mb-10">
+              {project.techStack?.slice(0, 6).map((tech, idx) => (
+                <span key={idx} className="text-[9px] lg:text-[10px] uppercase tracking-widest text-gray-500 border-b border-gray-200 pb-1 whitespace-nowrap">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex gap-8 items-center">
+               <a href={project.demoUrl} target="_blank" rel="noreferrer" className="group/btn relative flex items-center gap-2 text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] pb-2 border-b-2 border-charcoal">
+                  <span>Explore Site</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-1 group-hover/btn:translate-x-1" />
+               </a>
+               <a href={project.repoUrl} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-charcoal transition-colors uppercase tracking-widest text-[9px] flex items-center gap-2">
+                  Source <Github className="w-3 h-3" />
+               </a>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="mt-auto flex gap-4 pt-4 border-t border-gray-100">
-          {project.demoUrl && (
-            <a 
-              href={project.demoUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex-1 bg-charcoal text-white text-xs font-bold uppercase tracking-wider py-3 rounded-sm hover:bg-gray-800 transition-all active:scale-95 flex items-center justify-center gap-2 shadow-sm"
-            >
-              Live Demo <ExternalLink className="w-3 h-3" />
+        <div className="lg:col-span-7 order-1 lg:order-2">
+          <div className="relative aspect-video lg:aspect-[16/10] overflow-hidden bg-gray-50 rounded-sm">
+            <a href={project.demoUrl} target="_blank" rel="noreferrer">
+                <motion.img
+                  style={{ y: yImage, scale: 1.15 }}
+                  src={project.image}
+                  alt={project.title}
+                  className="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-1000 ease-out"
+                />
+                
+                <AnimatePresence>
+                  {isHovered && (
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0 }}
+                      className="hidden lg:flex absolute inset-0 items-center justify-center pointer-events-none z-20"
+                    >
+                      <div className="w-24 h-24 bg-charcoal text-white rounded-full flex items-center justify-center text-[9px] font-bold uppercase tracking-[0.3em]">
+                        View
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
             </a>
-          )}
-          
-          {project.repoUrl && (
-            <a 
-              href={project.repoUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex-1 border border-gray-300 text-charcoal text-xs font-bold uppercase tracking-wider py-3 rounded-sm hover:border-charcoal hover:bg-gray-50 transition-all active:scale-95 flex items-center justify-center gap-2"
-            >
-              Code <Github className="w-3 h-3" />
-            </a>
-          )}
+          </div>
         </div>
       </div>
     </motion.div>
   );
 };
 
-/**
- * PortfolioSection Component
- * * Displays a grid of selected projects with scroll-reveal animations.
- */
 const PortfolioSection: React.FC = () => {
   return (
-    <section id="portfolio" className="py-24 px-6 md:px-12 lg:pl-32 bg-white">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row justify-between items-end mb-16">
-        <ScrollReveal width="100%">
-          <div>
-            <span className="text-xs uppercase tracking-widest text-gray-400 mb-2 block font-medium">Selected Works</span>
-            <h2 className="text-4xl md:text-6xl font-light text-charcoal">Featured <span className="font-semibold">Projects</span></h2>
-          </div>
-        </ScrollReveal>
-        
-        <a 
-          href="https://github.com/heolazz" 
-          target="_blank" 
-          rel="noreferrer" 
-          className="hidden md:flex items-center gap-2 text-sm border-b border-gray-300 pb-1 hover:border-charcoal transition-colors mt-4 md:mt-0"
-        >
-          View GitHub Profile <ArrowUpRight className="w-4 h-4" />
-        </a>
-      </div>
+    <section id="portfolio" className="relative py-20 lg:py-[20vh] px-6 md:px-12 lg:px-32 bg-[#FBFBFB]">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="mb-20 lg:mb-[20vh]">
+          <span className="text-[9px] lg:text-[10px] uppercase tracking-[0.4em] text-gray-400 mb-6 lg:mb-8 block font-bold">
+            Work Archive
+          </span>
+          <h2 className="text-[15vw] lg:text-[9vw] font-light leading-[0.8] tracking-tighter text-charcoal select-none">
+            SELECTED <span className="italic font-serif opacity-60">works</span><br />
+            <span className="font-semibold">& PROJECTS.</span>
+          </h2>
+        </div>
 
-      {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-24">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-      </div>
-      
-      {/* Mobile Footer Link */}
-      <div className="md:hidden mt-16 flex justify-center">
-         <a 
-          href="https://github.com/heolazz" 
-          className="flex items-center gap-2 text-sm border-b border-gray-300 pb-1 hover:border-charcoal transition-colors"
-        >
-          View GitHub Profile <ArrowUpRight className="w-4 h-4" />
-        </a>
+        <div className="flex flex-col relative">
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
       </div>
     </section>
   );
