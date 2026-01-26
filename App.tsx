@@ -1,32 +1,48 @@
-import React from 'react';
-// Hapus import yang error
-// import { ReactLenis } from '@studio-freight/react-lenis'; 
-
-// Ganti dengan komponen baru kita
+import React, { Suspense } from 'react';
 import SmoothScroll from './components/SmoothScroll';
-
 import Header from './components/Header';
 import Hero from './components/Hero';
-import VerticalSidebar from './components/VerticalSidebar';
-import PortfolioSection from './components/PortfolioSection';
-import ServicesSection from './components/ServicesSection';
-import BlogSection from './components/BlogSection';
-import Footer from './components/Footer';
+
+const ServicesSection = React.lazy(() => import('./components/ServicesSection'));
+const PortfolioSection = React.lazy(() => import('./components/PortfolioSection'));
+const BlogSection = React.lazy(() => import('./components/BlogSection'));
+const VerticalSidebar = React.lazy(() => import('./components/VerticalSidebar'));
+const Footer = React.lazy(() => import('./components/Footer'));
+
+const SectionLoader = () => <div className="h-screen bg-white" />;
 
 const App: React.FC = () => {
   return (
-    // Gunakan SmoothScroll sebagai wrapper utama
     <SmoothScroll>
       <div className="relative bg-[#FFFFFF] min-h-screen text-charcoal font-sans selection:bg-charcoal selection:text-white">
         <Header />
-        <VerticalSidebar />
+
+        {/* Load Sidebar belakangan */}
+        <Suspense fallback={null}>
+           <VerticalSidebar />
+        </Suspense>
+
         <main className="flex flex-col">
+          {/* Hero muncul instan */}
           <Hero />
-          <ServicesSection />
-          <PortfolioSection />
-          <BlogSection />
+
+          {/* Section bawah di-load secara bertahap */}
+          <Suspense fallback={<SectionLoader />}>
+            <ServicesSection />
+          </Suspense>
+
+          <Suspense fallback={<SectionLoader />}>
+            <PortfolioSection />
+          </Suspense>
+
+          <Suspense fallback={<SectionLoader />}>
+            <BlogSection />
+          </Suspense>
         </main>
-        <Footer />
+
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
     </SmoothScroll>
   );
