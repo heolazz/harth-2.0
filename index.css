@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@theme {
+  /* 1. Colors (Warna) */
+  --color-off-white: #F3F3F3;
+  --color-charcoal: #1A1A1A;
+
+  /* 2. FontFamily (Font) */
+  --font-sans: "Manrope", sans-serif;
+
+  /* 3. Spacing (Jarak/Ukuran) */
+  --spacing-128: 32rem;
+}
