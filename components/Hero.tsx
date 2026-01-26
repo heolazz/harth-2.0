@@ -174,13 +174,14 @@ const Hero: React.FC = () => {
                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
                
                // --- OPTIMASI LCP IMAGE ---
-               src="/images/portrait-harth2.webp" // Menggunakan format WebP
-               alt="Portrait of Harth"
-               width={666}  // Width eksplisit (berdasarkan rasio asli ~1332/2)
-               height={896} // Height eksplisit (berdasarkan rasio asli ~1792/2)
-               loading="eager" // Load segera (LCP element jangan lazy load)
-               // @ts-ignore - React Types mungkin belum update untuk fetchPriority
-               fetchPriority="high" // Prioritas tertinggi untuk browser
+                src="/images/portrait-harth2.webp"
+                srcSet="/images/portrait-harth2-mobile.webp 480w, /images/portrait-harth2.webp 1200w"
+                sizes="(max-width: 600px) 480px, 100vw"
+                alt="Portrait of Harth"
+                width={666}
+                height={896}
+                loading="eager"
+                fetchPriority="high"
                
                className={`
                  transform-gpu
