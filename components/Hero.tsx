@@ -7,9 +7,12 @@ const TechLogos = () => (
   <div className="flex flex-wrap gap-6 items-center justify-start">
     {['reactjs', 'typescriptlang', 'tailwindcss', 'supabase', 'vuejs', 'laravel'].map((tech) => (
       <div key={tech} className="group relative flex flex-col items-center">
+        {/* Tambahkan width/height eksplisit pada ikon untuk mencegah layout shift kecil */}
         <img 
           src={`https://www.vectorlogo.zone/logos/${tech}/${tech}-icon.svg`} 
           alt={tech} 
+          width={32}
+          height={32}
           className="w-6 h-6 md:w-8 md:h-8 grayscale group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-300 cursor-pointer" 
         />
         <span className="absolute -bottom-6 text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider text-charcoal">
@@ -38,10 +41,9 @@ const Hero: React.FC = () => {
     offset: ["start start", "end start"]
   });
 
-  // OPTIMASI PHYSICS: Mengurangi stiffness agar lebih 'loose' dan smooth di layar sentuh
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 60,  // Diturunkan dari 80 (agar tidak terlalu kaku fighting native scroll)
-    damping: 20,    // Diturunkan dari 25
+    stiffness: 60,
+    damping: 20,
     restDelta: 0.001
   });
 
@@ -61,7 +63,6 @@ const Hero: React.FC = () => {
       {/* DECORATIVE REVEAL TEXT */}
       <motion.div
         style={{ opacity: revealOpacity, y: revealY }}
-        // OPTIMASI: Tambahkan will-change-transform
         className="absolute bottom-48 lg:bottom-32 xl:bottom-32 left-6 md:left-24 lg:left-1/2 lg:-translate-x-1/2 z-0 pointer-events-none will-change-transform"
       >
         <div className="flex flex-col">
@@ -76,10 +77,9 @@ const Hero: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full flex-grow relative z-10">
         
-        {/* Left Content Area (FIXED + OPTIMIZED) */}
+        {/* Left Content Area */}
         <motion.div 
           style={{ x: leftX, opacity: contentOpacity }}
-          // OPTIMASI: 'will-change-transform' sangat penting untuk iPad
           className={`
             will-change-transform 
             lg:col-span-6 
@@ -111,7 +111,6 @@ const Hero: React.FC = () => {
               variants={textVariant}
               initial="hidden"
               animate="visible"
-              // OPTIMASI: translate-z-0 memaksa GPU rendering pada teks besar
               className="text-[20vw] lg:text-[13rem] leading-[0.8] font-normal tracking-tighter text-charcoal select-none transform-gpu translate-z-0"
             >
               Harth
@@ -145,10 +144,9 @@ const Hero: React.FC = () => {
           </motion.div>
         </motion.div>
 
-        {/* --- RIGHT IMAGE AREA (OPTIMIZED) --- */}
+        {/* --- RIGHT IMAGE AREA --- */}
         <motion.div 
           style={{ x: rightX, opacity: contentOpacity }}
-          // OPTIMASI: 'will-change-transform' agar pergerakan gambar ke kanan mulus
           className={`
             will-change-transform
             lg:col-span-6 relative flex items-center justify-center
@@ -157,14 +155,12 @@ const Hero: React.FC = () => {
             xl:h-[80vh] xl:mt-0 xl:items-end 
           `}
         >
-           {/* Abstract shape background - PENYEBAB UTAMA LAG DI IPAD */}
+           {/* Abstract shape background */}
            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 0.3, scale: 1 }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
-              // OPTIMASI BESAR: 'transform-gpu' + 'backface-hidden'
-              // Blur besar sangat berat di layar retina, kita paksa GPU yang handle
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-gray-200 to-transparent rounded-full blur-3xl -z-10 transform-gpu backface-hidden"
+             initial={{ opacity: 0, scale: 0.8 }}
+             animate={{ opacity: 0.3, scale: 1 }}
+             transition={{ duration: 1.5, ease: "easeOut" }}
+             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-gray-200 to-transparent rounded-full blur-3xl -z-10 transform-gpu backface-hidden"
            />
            
            <div className={`
@@ -173,23 +169,30 @@ const Hero: React.FC = () => {
              will-change-transform
            `}>
              <motion.img 
-                initial={{ y: 100, opacity: 0, scale: 1.1 }}
-                animate={{ y: 0, opacity: 1, scale: 1 }}
-                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
-                src="/images/portrait-harth2.png" 
-                alt="Portrait of Harth" 
-                // OPTIMASI: transform-gpu pada gambar
-                className={`
-                  transform-gpu
-                  grayscale contrast-110 object-cover object-bottom
-                  h-[85%] w-auto 
-                  lg:h-full lg:object-contain 
-                  xl:max-h-[90vh]
-                `}
-                style={{ 
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                  maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
-                }}
+               initial={{ y: 100, opacity: 0, scale: 1.1 }}
+               animate={{ y: 0, opacity: 1, scale: 1 }}
+               transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+               
+               // --- OPTIMASI LCP IMAGE ---
+               src="/images/portrait-harth2.webp" // Menggunakan format WebP
+               alt="Portrait of Harth"
+               width={666}  // Width eksplisit (berdasarkan rasio asli ~1332/2)
+               height={896} // Height eksplisit (berdasarkan rasio asli ~1792/2)
+               loading="eager" // Load segera (LCP element jangan lazy load)
+               // @ts-ignore - React Types mungkin belum update untuk fetchPriority
+               fetchPriority="high" // Prioritas tertinggi untuk browser
+               
+               className={`
+                 transform-gpu
+                 grayscale contrast-110 object-cover object-bottom
+                 h-[85%] w-auto 
+                 lg:h-full lg:object-contain 
+                 xl:max-h-[90vh]
+               `}
+               style={{ 
+                 WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+                 maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
+               }}
              />
            </div>
         </motion.div>
